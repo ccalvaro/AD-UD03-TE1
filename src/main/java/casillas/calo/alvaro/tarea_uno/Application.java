@@ -7,8 +7,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * Crea un programa Java que muestre por pantalla un listado de eventos, 
- * junto con el número de asistentes, ubicación y dirección. (2 puntos)
+ * Crea un programa Java que muestre por pantalla un listado de eventos, junto
+ * con el número de asistentes, ubicación y dirección. (2 puntos)
  */
 public class Application {
 
@@ -37,12 +37,15 @@ public class Application {
 							+ "JOIN asistentes_eventos ae ON e.id_evento = ae.id_evento GROUP BY ae.id_evento, e.nombre_evento, "
 							+ "u.nombre, u.direccion;");
 
+			imprimirCabeceraTabla();
+
 			// Itero sobre el resultado de la consulta
 			while (rs.next()) {
-				System.out.println(rs.getString(1));
-				System.out.println(rs.getString(2));
-				System.out.println(rs.getString(3));
-				System.out.println(rs.getString(4));
+				String evento = rs.getString("Evento");
+				String asistentes = rs.getString("Asistentes");
+				String ubicacion = rs.getString("Ubicacion");
+				String direccion = rs.getString("Direccion");
+				System.out.printf("%-30s | %-10s | %-35s | %-30s %n", evento, asistentes, ubicacion, direccion);
 			}
 		} catch (SQLException sqle) {
 			mostrarErroresSQL(sqle);
@@ -80,6 +83,23 @@ public class Application {
 		System.err.println("SQL mensaje de ERROR:" + sqle.getMessage());
 		System.err.println("SQL código de ERROR:" + sqle.getErrorCode());
 		System.err.println("SQL estado:" + sqle.getSQLState());
+
+	}
+
+	/**
+	 * Función para imprimir la cabecera la tabla de resultados
+	 * 
+	 * @param void
+	 * @return void
+	 */
+	public static void imprimirCabeceraTabla() {
+
+		System.out.printf("%-30s | %-10s | %-35s | %-30s %n", "Evento", "Asistentes", "Ubicacion", "Direccion");
+		for (int i = 0; i < 120; i++) {
+			System.out.print("-");
+		}
+
+		System.out.println();
 
 	}
 
