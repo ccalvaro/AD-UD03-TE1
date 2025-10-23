@@ -107,6 +107,13 @@ public class Application {
 		return nombreDevuelto;
 	}
 
+	/**
+	 * 
+	 * Metodo para leer de teclado el DNI que se buscara en la BBDD
+	 * 
+	 * @param leerTeclado Objeto Scanner para leer de teclado
+	 * @return String que es el DNI que se ha leido para buscar en BBDD
+	 */
 	public static String leerDni(Scanner leerTeclado) {
 		System.out.println("Introduce el DNI del asistente");
 		String dniLeido = leerTeclado.nextLine();
