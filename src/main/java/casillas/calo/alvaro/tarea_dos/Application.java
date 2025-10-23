@@ -49,7 +49,12 @@ public class Application {
 		if (nuevoNombre.isBlank()) {
 			System.out.println("No es necesario actualizar la BBDD");
 		} else {
-			System.out.println("Tenemos que actualizar el nombre...");
+			int filasModificadas = actualizarNombre(nuevoNombre, dniLeido, urlConnection, usuario, password);
+			if (filasModificadas == 1) {
+				System.out.println("Nombre actualizado con éxito.");
+			} else {
+				System.out.println("No hay un error visible, pero la BBDD ha actualizado más de una fila");
+			}
 		}
 
 	}
@@ -105,6 +110,55 @@ public class Application {
 		}
 
 		return nombreDevuelto;
+	}
+
+	/**
+	 * 
+	 * Método para actualizar el nombre en la BBDD
+	 * 
+	 * @param nuevoNombre   El nombre que el usuario nos da para actualizar
+	 * @param urlConnection La URL para conectar a la BBDD
+	 * @param usuario       El usuario para conectar a la BBDD
+	 * @param password      La contraseña para conectar a la BBDD
+	 * @return int para controlar que solo actualiza un registro
+	 */
+	public static int actualizarNombre(String nuevoNombre, String dniLeido, String urlConnection, String usuario,
+			String password) {
+
+		Connection conn = null;
+		PreparedStatement psUpdate = null;
+		int filasModificadas = 0;
+
+		try {
+			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			psUpdate = conn.prepareStatement("UPDATE asistentes SET nombre = ? WHERE dni = ?;");
+
+			psUpdate.setString(1, nuevoNombre);
+			psUpdate.setString(2, dniLeido);
+
+			filasModificadas = psUpdate.executeUpdate();
+
+		} catch (SQLException sqle) {
+			mostrarErroresSQL(sqle);
+		} catch (Exception e) {
+			e.printStackTrace(System.err);
+		} finally {
+			try {
+
+				if (psUpdate != null) {
+					psUpdate.close();
+				}
+				if (conn != null) {
+					conn.close();
+				}
+
+			} catch (Exception e) {
+				e.printStackTrace(System.err);
+			}
+
+		}
+
+		return filasModificadas;
 	}
 
 	/**
