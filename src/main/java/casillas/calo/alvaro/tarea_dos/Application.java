@@ -1,6 +1,7 @@
 package casillas.calo.alvaro.tarea_dos;
 
 import java.sql.SQLException;
+import java.util.Scanner;
 
 
 /**
@@ -16,6 +17,11 @@ public class Application {
 	
 	public static void main(String[] args) {
 		
+		Scanner leerTeclado = new Scanner(System.in);
+		
+		String dniLeido = leerDni(leerTeclado);
+		
+		System.out.println(dniLeido);
 		
 		// Pedir desde consola el dni del asistente
 		
@@ -42,6 +48,13 @@ public class Application {
 		System.err.println("SQL código de ERROR:" + sqle.getErrorCode());
 		System.err.println("SQL estado:" + sqle.getSQLState());
 
+	}
+	
+	public static String leerDni(Scanner leerTeclado) {
+		System.out.println("Introduce el DNI que buscamos");
+		String dniLeido = leerTeclado.nextLine();
+		return dniLeido;
+		
 	}
 
 }
