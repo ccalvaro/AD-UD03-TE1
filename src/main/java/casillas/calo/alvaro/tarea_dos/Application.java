@@ -42,15 +42,15 @@ public class Application {
 		nombreActual = consultarNombreConDNI(dniLeido, urlConnection, usuario, password);
 		System.out.println("Nombre actual: " + nombreActual);
 
-		// le pregunto por el nombre nuevo
+		// Le pregunto el nuevo nombre
 
 		nuevoNombre = leerNombre(leerTeclado);
-		System.out.println(nuevoNombre);
 
-		// si me dice un nombre diferente hago un update usando el dni introducido de
-		// referecencia
-
-		// si no lo deja en blanco, hasta luego buenas tardes
+		if (nuevoNombre.isBlank()) {
+			System.out.println("No es necesario actualizar la BBDD");
+		} else {
+			System.out.println("Tenemos que actualizar el nombre...");
+		}
 
 	}
 
