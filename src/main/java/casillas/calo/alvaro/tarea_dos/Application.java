@@ -24,6 +24,7 @@ public class Application {
 		Scanner leerTeclado = new Scanner(System.in);
 		String dniLeido = "";
 		String nombreActual = "";
+		String nuevoNombre = "";
 
 		// Variables con los datos de conexión a la BBDD
 		String baseDatos = "dbeventos";
@@ -42,6 +43,9 @@ public class Application {
 		System.out.println("Nombre actual: " + nombreActual);
 
 		// le pregunto por el nombre nuevo
+
+		nuevoNombre = leerNombre(leerTeclado);
+		System.out.println(nuevoNombre);
 
 		// si me dice un nombre diferente hago un update usando el dni introducido de
 		// referecencia
@@ -108,6 +112,19 @@ public class Application {
 		String dniLeido = leerTeclado.nextLine();
 		return dniLeido;
 
+	}
+
+	/**
+	 * 
+	 * Método para leer de teclado el nuevo nombre para modificar la BBDD
+	 * 
+	 * @param leerTeclado Objeto Scanner para poder leer desde teclado
+	 * @return String con el nuevo nombre que se ha leido de teclado
+	 */
+	public static String leerNombre(Scanner leerTeclado) {
+		System.out.println("Introduce el nuevo nombre (Deja en blanco para no modificar):");
+		String nuevoNombre = leerTeclado.nextLine();
+		return nuevoNombre;
 	}
 
 }
