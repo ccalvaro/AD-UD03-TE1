@@ -17,13 +17,12 @@ public class Application {
 	
 	public static void main(String[] args) {
 		
+		
+		// Variables para usar en todo elprograma
 		Scanner leerTeclado = new Scanner(System.in);
 		
+		// Almaceno el dni leido
 		String dniLeido = leerDni(leerTeclado);
-		
-		System.out.println(dniLeido);
-		
-		// Pedir desde consola el dni del asistente
 		
 		// con una prepared statement saco el nombre de la persona con el dni
 		
@@ -51,7 +50,7 @@ public class Application {
 	}
 	
 	public static String leerDni(Scanner leerTeclado) {
-		System.out.println("Introduce el DNI que buscamos");
+		System.out.println("Introduce el DNI del asistente");
 		String dniLeido = leerTeclado.nextLine();
 		return dniLeido;
 		
