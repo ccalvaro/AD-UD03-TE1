@@ -56,6 +56,8 @@ public class Application {
 				System.out.println("No hay un error visible, pero la BBDD ha actualizado más de una fila");
 			}
 		}
+		
+		leerTeclado.close();
 
 	}
 
