@@ -29,17 +29,19 @@ public class Application {
 		// Vairables para el programa
 		Scanner leerTeclado = new Scanner(System.in);
 		int numeroEvento = -1;
-
-		// Objetos para conectar con la BBDD
-		Connection conn = null;
-		CallableStatement datos = null;
+		int numeroAsistentes = -1;
 
 		System.out.println("Lista de eventos");
 		recuperarEvenetos();
 
 		System.out.println("Introduce el ID del evento para consultar la cantidad de asistentes: ");
 		numeroEvento = leerTeclado.nextInt();
-		recuperarAsistentesEvento(numeroEvento);
+		numeroAsistentes = recuperarAsistentesEvento(numeroEvento);
+		
+		System.out.println("El número de asistentes para el evento seleccionado es: " + numeroAsistentes);
+		
+		
+		leerTeclado.close();
 		
 
 	}
@@ -92,13 +94,48 @@ public class Application {
 	 * 
 	 * Método para recuperar el número de asistentes a un evento dado
 	 * 
-	 * @param numeroEvento
-	 * @return
+	 * @param numeroEvento El id del evento que queremos consultar asistentes
+	 * @return Tipo int que representa el número de asistentes
 	 */
 	public static int recuperarAsistentesEvento(int numeroEvento) {
 		
+		Connection conn = null;
+		CallableStatement datos = null;
+		int asistentesRecuperados = -3;
 		
-		return 3;
+		try {
+			conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
+			datos = conn.prepareCall("{? = call obtener_numero_asistentes(?)}");
+			
+			datos.setInt(2, numeroEvento);
+			datos.registerOutParameter(1, java.sql.Types.INTEGER);
+			
+			datos.execute();
+			
+			asistentesRecuperados = datos.getInt(1);
+			
+
+		} catch (SQLException sqle) {
+			mostrarErroresSQL(sqle);
+		} catch (Exception e) {
+			e.printStackTrace(System.err);
+		} finally {
+			try {
+
+				if (conn != null) {
+					conn.close();
+				}
+				
+				if (datos != null) {
+					datos.close();
+				}
+
+			} catch (Exception e) {
+				e.printStackTrace(System.err);
+			}
+
+		}
+		return asistentesRecuperados;
 	}
 
 	/**
