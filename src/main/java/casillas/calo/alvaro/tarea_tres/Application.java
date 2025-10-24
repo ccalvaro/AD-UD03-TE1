@@ -67,15 +67,15 @@ public class Application {
 	public static String pedirDni(Scanner leerTeclado) {
 		String dni = "";
 
-		System.out.println("Introduce el DNI del asistente: ");
-
-		dni = leerTeclado.nextLine();
-
-		while (!comprobarDNI(dni)) {
-			System.out.println("El formato del DNI no es adecuado.");
+		do {
 			System.out.println("Introduce el DNI del asistente: ");
 			dni = leerTeclado.nextLine();
-		}
+			
+			if (!comprobarDNI(dni)) {
+				System.out.println("El formato del DNI no es adecuado.");
+			}
+			
+		} while (!comprobarDNI(dni));
 
 		return dni;
 	}
@@ -115,55 +115,19 @@ public class Application {
 	public static String comprobarDniBD(String dniLeido, Scanner leerTeclado, String urlConnection, String usuario,
 			String password) {
 
-		// comprobar si el dni esta en la base de datos
-		if (buscarDni(dniLeido, urlConnection, usuario, password) != 1) {
-
-			// si no esta en la BDD se pide nombre y se introduce
-			System.out.println("No se encontró un asistente con el DNI proporcionado.");
+		// Intento obtener el nombre de la BBDD
+		String nombre = comprobarNombreAsociadoDni(dniLeido, urlConnection, usuario, password);
+		
+		// Si no existe el nombre le pido nombre nuevo para insertar
+		if (nombre.isEmpty()) {
+			System.out.println("No se encontró un asistente con el DNI proporcionado");
 			System.out.println("Introduce el nombre del asistente: ");
-			String nombre = leerTeclado.nextLine();
+			nombre = leerTeclado.nextLine();
 			introducirAsistente(dniLeido, nombre, urlConnection, usuario, password);
 		}
-
-		// se devuelve el nombre asociado al dni
-		String nombre = comprobarNombreAsociadoDni(dniLeido, urlConnection, usuario, password);
-
+		
 		return nombre;
-	}
 
-	/**
-	 * 
-	 * Busca si el DNI leído está en la BBDD
-	 * 
-	 * @param dni      Introducido por el usuario
-	 * @param url      URL para conectar a la BBDD
-	 * @param usuario  Usuario para conectar a la BBDD
-	 * @param password Contraseña para conectar a la BBDD
-	 * @return Devuelve un entero con el resultado del Count del Select
-	 */
-	public static int buscarDni(String dni, String url, String usuario, String password) {
-
-		int contenido = 0;
-
-		// Uso try-catch-with-resources para no tener que cerrar los recursos
-		try (Connection conn = DriverManager.getConnection(url, usuario, password);
-				PreparedStatement ps = conn.prepareStatement("select count(nombre) from asistentes where dni = ?;")) {
-
-			ps.setString(1, dni);
-
-			try (ResultSet rs = ps.executeQuery()) {
-				if (rs.next()) {
-					contenido = rs.getInt(1);
-				}
-			}
-
-		} catch (SQLException sqle) {
-			mostrarErroresSQL(sqle);
-		} catch (Exception e) {
-			e.printStackTrace(System.err);
-		}
-
-		return contenido;
 	}
 
 	/**
