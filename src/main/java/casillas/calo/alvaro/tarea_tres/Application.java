@@ -27,6 +27,7 @@ public class Application {
 		Scanner leerTeclado = new Scanner(System.in);
 		String dniLeido = "";
 		String nombreLeidoBBDD = "";
+		int numeroEvento = 0;
 
 		// Variables con los datos de conexión a la BBDD
 		String baseDatos = "dbeventos";
@@ -39,7 +40,6 @@ public class Application {
 		// Pedir el DNI y verificar el DNI es formato correcto
 
 		dniLeido = pedirDni(leerTeclado);
-		System.out.println(dniLeido);
 
 		// Si el DNI no está en la BBDD se pide nombre y se guarda
 		nombreLeidoBBDD = comprobarDniBD(dniLeido, leerTeclado, urlConnection, usuario, password);
@@ -50,12 +50,18 @@ public class Application {
 		mostrarListadoEventos(urlConnection, usuario, password);
 
 		// Pedir al usuario a que evento quiere ir
+		System.out.println("Elige el número del evento al que quieres asistir: ");
+		numeroEvento = leerTeclado.nextInt();
+		
 
 		// Comprobar si hay hueco
-
-		// Si hay hueco palante como los de Alicante
-
-		// Si no hay hueco: oyes las llaves? a tu casa que es tarde
+		if (comprobarSitiosDisponibles(numeroEvento, urlConnection, usuario, password) > 0) {
+			insertarAsistenteEvento(numeroEvento, dniLeido, nombreLeidoBBDD, urlConnection, usuario, password);
+		} else {
+			System.out.println("El evento esta lleno, la próxima vez será");
+		}
+		
+		leerTeclado.close();
 
 	}
 
@@ -259,13 +265,103 @@ public class Application {
 				if (conn != null) {
 					conn.close();
 				}
-				
+
 			} catch (Exception e) {
 				e.printStackTrace(System.err);
 			}
 
 		}
 
+	}
+
+	/**
+	 * 
+	 * Método para comprobar si todavia hay plazas disponibles en el evento
+	 * 
+	 * @param numeroEvento  El numero de evento al que quiere asistir el usuario
+	 * @param urlConnection La URL para conectar a la BBDD
+	 * @param usuario       El usuario para conectar a la BBDD
+	 * @param password      La contraseña para conectar a la BBDD
+	 * @return Devuelve un int con el número de plazas disponibles en el evento
+	 */
+	public static int comprobarSitiosDisponibles(int numeroEvento, String urlConnection, String usuario,
+			String password) {
+
+		int sitiosDisponibles = -1;
+
+		// Uso try-catch-with-resources para no tener que cerrar los recursos
+		try (Connection conn = DriverManager.getConnection(urlConnection, usuario, password);
+				PreparedStatement ps = conn
+						.prepareStatement("select u.capacidad - count(ae.id_evento) as sitios_disponibles "
+								+ "from eventos e " + "JOIN asistentes_eventos ae ON ae.id_evento = e.id_evento "
+								+ "JOIN ubicaciones u ON e.id_ubicacion = u.id_ubicacion " + "WHERE e.id_evento = ? "
+								+ "GROUP by e.id_evento, e.nombre_evento;")) {
+
+			ps.setInt(1, numeroEvento);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					sitiosDisponibles = rs.getInt("sitios_disponibles");
+				}
+			}
+
+		} catch (SQLException sqle) {
+			mostrarErroresSQL(sqle);
+		} catch (Exception e) {
+			e.printStackTrace(System.err);
+		}
+
+		return sitiosDisponibles;
+
+	}
+
+	/**
+	 * 
+	 * Método para insertar un nuevo asistente en asistentes_eventos
+	 * 
+	 * @param numeroEvento  El número de evento en el que se registra el asistente
+	 * @param dniLeido      El DNI para registrarlo en el evento
+	 * @param nombre        El nombre para imprimir en consola
+	 * @param urlConnection La URL para conectar a la BBDD
+	 * @param usuario       El usuario para conectar a la BBDD
+	 * @param password      La contraseña para conectar a la BBDD
+	 */
+	public static void insertarAsistenteEvento(int numeroEvento, String dniLeido, String nombre, String urlConnection,
+			String usuario, String password) {
+
+		Connection conn = null;
+		PreparedStatement psInsert = null;
+
+		try {
+			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			psInsert = conn.prepareStatement("INSERT INTO asistentes_eventos (dni, id_evento) VALUES (?, ?);");
+
+			psInsert.setString(1, dniLeido);
+			psInsert.setInt(2, numeroEvento);
+
+			psInsert.executeUpdate();
+
+			System.out.println(nombre + " ha sido registrado para el evento seleccionado");
+
+		} catch (SQLException sqle) {
+			mostrarErroresSQL(sqle);
+		} catch (Exception e) {
+			e.printStackTrace(System.err);
+		} finally {
+			try {
+
+				if (psInsert != null) {
+					psInsert.close();
+				}
+				if (conn != null) {
+					conn.close();
+				}
+
+			} catch (Exception e) {
+				e.printStackTrace(System.err);
+			}
+
+		}
 	}
 
 	/**
