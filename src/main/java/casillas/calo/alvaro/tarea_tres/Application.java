@@ -21,6 +21,14 @@ import java.util.regex.Pattern;
  */
 public class Application {
 
+	// CONSTANTES con los datos de conexión a la BBDD
+	private static final String BASE_DATOS = "dbeventos";
+	private static final String HOST = "localhost";
+	private static final String PORT = "3306";
+	private static final String URL_CONNECTION = "jdbc:mysql://" + HOST + ":" + PORT + "/" + BASE_DATOS;
+	private static final String USUARIO = "dbeventos";
+	private static final String PASSWORD = "dbeventos";
+
 	public static void main(String[] args) {
 
 		// Variables para usar en todo el programa
@@ -29,38 +37,29 @@ public class Application {
 		String nombreLeidoBBDD = "";
 		int numeroEvento = 0;
 
-		// Variables con los datos de conexión a la BBDD
-		String baseDatos = "dbeventos";
-		String host = "localhost";
-		String port = "3306";
-		String urlConnection = "jdbc:mysql://" + host + ":" + port + "/" + baseDatos;
-		String usuario = "dbeventos";
-		String password = "dbeventos";
-
 		// Pedir el DNI y verificar el DNI es formato correcto
 
 		dniLeido = pedirDni(leerTeclado);
 
 		// Si el DNI no está en la BBDD se pide nombre y se guarda
-		nombreLeidoBBDD = comprobarDniBD(dniLeido, leerTeclado, urlConnection, usuario, password);
+		nombreLeidoBBDD = comprobarDniBD(dniLeido, leerTeclado);
 		System.out.println("Estas realizando la reserva para: " + nombreLeidoBBDD);
 
 		// Mostrar listado de Eventos
 		System.out.println("Lista de eventos: ");
-		mostrarListadoEventos(urlConnection, usuario, password);
+		mostrarListadoEventos();
 
 		// Pedir al usuario a que evento quiere ir
 		System.out.println("Elige el número del evento al que quieres asistir: ");
 		numeroEvento = leerTeclado.nextInt();
-		
 
 		// Comprobar si hay hueco
-		if (comprobarSitiosDisponibles(numeroEvento, urlConnection, usuario, password) > 0) {
-			insertarAsistenteEvento(numeroEvento, dniLeido, nombreLeidoBBDD, urlConnection, usuario, password);
+		if (comprobarSitiosDisponibles(numeroEvento) > 0) {
+			insertarAsistenteEvento(numeroEvento, dniLeido, nombreLeidoBBDD);
 		} else {
 			System.out.println("El evento esta lleno, la próxima vez será");
 		}
-		
+
 		leerTeclado.close();
 
 	}
@@ -121,18 +120,17 @@ public class Application {
 	 * @param password      Contraseña para conectar a la BBDD
 	 * @return Devuelve String con el nombre recogido de la tabla asistentes
 	 */
-	public static String comprobarDniBD(String dniLeido, Scanner leerTeclado, String urlConnection, String usuario,
-			String password) {
+	public static String comprobarDniBD(String dniLeido, Scanner leerTeclado) {
 
 		// Intento obtener el nombre de la BBDD
-		String nombre = comprobarNombreAsociadoDni(dniLeido, urlConnection, usuario, password);
+		String nombre = comprobarNombreAsociadoDni(dniLeido, URL_CONNECTION, USUARIO, PASSWORD);
 
 		// Si no existe el nombre le pido nombre nuevo para insertar
 		if (nombre.isEmpty()) {
 			System.out.println("No se encontró un asistente con el DNI proporcionado");
 			System.out.println("Introduce el nombre del asistente: ");
 			nombre = leerTeclado.nextLine();
-			introducirAsistente(dniLeido, nombre, urlConnection, usuario, password);
+			introducirAsistente(dniLeido, nombre, URL_CONNECTION, USUARIO, PASSWORD);
 		}
 
 		return nombre;
@@ -230,14 +228,14 @@ public class Application {
 	 * @param usuario       Usuario para conectar a la BBDD
 	 * @param password      Contraseña para conectar a la BBDD
 	 */
-	public static void mostrarListadoEventos(String urlConnection, String usuario, String password) {
+	public static void mostrarListadoEventos() {
 
 		Connection conn = null;
 		Statement statm = null;
 		ResultSet rs = null;
 
 		try {
-			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
 			statm = conn.createStatement();
 			rs = statm.executeQuery(
 					"select e.id_evento, e.nombre_evento, u.capacidad - count(ae.id_evento) as sitios_disponibles "
@@ -284,13 +282,12 @@ public class Application {
 	 * @param password      La contraseña para conectar a la BBDD
 	 * @return Devuelve un int con el número de plazas disponibles en el evento
 	 */
-	public static int comprobarSitiosDisponibles(int numeroEvento, String urlConnection, String usuario,
-			String password) {
+	public static int comprobarSitiosDisponibles(int numeroEvento) {
 
 		int sitiosDisponibles = -1;
 
 		// Uso try-catch-with-resources para no tener que cerrar los recursos
-		try (Connection conn = DriverManager.getConnection(urlConnection, usuario, password);
+		try (Connection conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
 				PreparedStatement ps = conn
 						.prepareStatement("select u.capacidad - count(ae.id_evento) as sitios_disponibles "
 								+ "from eventos e " + "JOIN asistentes_eventos ae ON ae.id_evento = e.id_evento "
@@ -326,14 +323,13 @@ public class Application {
 	 * @param usuario       El usuario para conectar a la BBDD
 	 * @param password      La contraseña para conectar a la BBDD
 	 */
-	public static void insertarAsistenteEvento(int numeroEvento, String dniLeido, String nombre, String urlConnection,
-			String usuario, String password) {
+	public static void insertarAsistenteEvento(int numeroEvento, String dniLeido, String nombre) {
 
 		Connection conn = null;
 		PreparedStatement psInsert = null;
 
 		try {
-			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
 			psInsert = conn.prepareStatement("INSERT INTO asistentes_eventos (dni, id_evento) VALUES (?, ?);");
 
 			psInsert.setString(1, dniLeido);
