@@ -18,6 +18,14 @@ import java.util.Scanner;
  */
 public class Application {
 
+	// CONSTANTES con los datos de conexión a la BBDD
+	private static final String BASE_DATOS = "dbeventos";
+	private static final String HOST = "localhost";
+	private static final String PORT = "3306";
+	private static final String URL_CONNECTION = "jdbc:mysql://" + HOST + ":" + PORT + "/" + BASE_DATOS;
+	private static final String USUARIO = "dbeventos";
+	private static final String PASSWORD = "dbeventos";
+
 	public static void main(String[] args) {
 
 		// Variables para usar en todo el programa
@@ -26,20 +34,12 @@ public class Application {
 		String nombreActual = "";
 		String nuevoNombre = "";
 
-		// Variables con los datos de conexión a la BBDD
-		String baseDatos = "dbeventos";
-		String host = "localhost";
-		String port = "3306";
-		String urlConnection = "jdbc:mysql://" + host + ":" + port + "/" + baseDatos;
-		String usuario = "dbeventos";
-		String password = "dbeventos";
-
 		// Almaceno el dni leido
 		dniLeido = leerDni(leerTeclado);
 
 		// Consultar e imprimir el nombre asociado al DNI
 
-		nombreActual = consultarNombreConDNI(dniLeido, urlConnection, usuario, password);
+		nombreActual = consultarNombreConDNI(dniLeido);
 		System.out.println("Nombre actual: " + nombreActual);
 
 		// Le pregunto el nuevo nombre
@@ -49,14 +49,14 @@ public class Application {
 		if (nuevoNombre.isBlank()) {
 			System.out.println("No es necesario actualizar la BBDD");
 		} else {
-			int filasModificadas = actualizarNombre(nuevoNombre, dniLeido, urlConnection, usuario, password);
+			int filasModificadas = actualizarNombre(nuevoNombre, dniLeido);
 			if (filasModificadas == 1) {
 				System.out.println("Nombre actualizado con éxito.");
 			} else {
 				System.out.println("No hay un error visible, pero la BBDD ha actualizado más de una fila");
 			}
 		}
-		
+
 		leerTeclado.close();
 
 	}
@@ -88,13 +88,12 @@ public class Application {
 	 * @return Devuelve un String con el nombre de la persona asociada al DNI
 	 *         buscado
 	 */
-	public static String consultarNombreConDNI(String dniBuscado, String urlConnection, String usuario,
-			String password) {
+	public static String consultarNombreConDNI(String dniBuscado) {
 
 		String nombreDevuelto = "";
 
 		// Uso try-catch-with-resources para no tener que cerrar los recursos
-		try (Connection conn = DriverManager.getConnection(urlConnection, usuario, password);
+		try (Connection conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
 				PreparedStatement ps = conn.prepareStatement("select nombre from asistentes where dni = ?;")) {
 
 			ps.setString(1, dniBuscado);
@@ -124,15 +123,14 @@ public class Application {
 	 * @param password      La contraseña para conectar a la BBDD
 	 * @return int para controlar que solo actualiza un registro
 	 */
-	public static int actualizarNombre(String nuevoNombre, String dniLeido, String urlConnection, String usuario,
-			String password) {
+	public static int actualizarNombre(String nuevoNombre, String dniLeido) {
 
 		Connection conn = null;
 		PreparedStatement psUpdate = null;
 		int filasModificadas = 0;
 
 		try {
-			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			conn = DriverManager.getConnection(URL_CONNECTION, USUARIO, PASSWORD);
 			psUpdate = conn.prepareStatement("UPDATE asistentes SET nombre = ? WHERE dni = ?;");
 
 			psUpdate.setString(1, nuevoNombre);
