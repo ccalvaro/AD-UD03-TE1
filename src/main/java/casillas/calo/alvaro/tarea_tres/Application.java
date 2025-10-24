@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -42,9 +43,11 @@ public class Application {
 
 		// Si el DNI no está en la BBDD se pide nombre y se guarda
 		nombreLeidoBBDD = comprobarDniBD(dniLeido, leerTeclado, urlConnection, usuario, password);
-		System.out.println(nombreLeidoBBDD);
+		System.out.println("Estas realizando la reserva para: " + nombreLeidoBBDD);
 
 		// Mostrar listado de Eventos
+		System.out.println("Lista de eventos: ");
+		mostrarListadoEventos(urlConnection, usuario, password);
 
 		// Pedir al usuario a que evento quiere ir
 
@@ -70,11 +73,11 @@ public class Application {
 		do {
 			System.out.println("Introduce el DNI del asistente: ");
 			dni = leerTeclado.nextLine();
-			
+
 			if (!comprobarDNI(dni)) {
 				System.out.println("El formato del DNI no es adecuado.");
 			}
-			
+
 		} while (!comprobarDNI(dni));
 
 		return dni;
@@ -106,10 +109,10 @@ public class Application {
 	 * introduce en la BBDD. Después devuelve el nombre asociado al DNI dentro de la
 	 * BBDD
 	 * 
-	 * @param dniLeido DNI proporcionado por el usario en consola
+	 * @param dniLeido      DNI proporcionado por el usario en consola
 	 * @param urlConnection URL para conectar a la BBDD
-	 * @param usuario Usuario para conectar a la BBDD
-	 * @param password Contraseña para conectar a la BBDD
+	 * @param usuario       Usuario para conectar a la BBDD
+	 * @param password      Contraseña para conectar a la BBDD
 	 * @return Devuelve String con el nombre recogido de la tabla asistentes
 	 */
 	public static String comprobarDniBD(String dniLeido, Scanner leerTeclado, String urlConnection, String usuario,
@@ -117,7 +120,7 @@ public class Application {
 
 		// Intento obtener el nombre de la BBDD
 		String nombre = comprobarNombreAsociadoDni(dniLeido, urlConnection, usuario, password);
-		
+
 		// Si no existe el nombre le pido nombre nuevo para insertar
 		if (nombre.isEmpty()) {
 			System.out.println("No se encontró un asistente con el DNI proporcionado");
@@ -125,7 +128,7 @@ public class Application {
 			nombre = leerTeclado.nextLine();
 			introducirAsistente(dniLeido, nombre, urlConnection, usuario, password);
 		}
-		
+
 		return nombre;
 
 	}
@@ -210,6 +213,58 @@ public class Application {
 		}
 
 		return nombreEnBBDD;
+
+	}
+
+	/**
+	 * 
+	 * Método para mostrar el listado de eventos con sus espacios disponibles
+	 * 
+	 * @param urlConnection URL para conectar a la BBDD
+	 * @param usuario       Usuario para conectar a la BBDD
+	 * @param password      Contraseña para conectar a la BBDD
+	 */
+	public static void mostrarListadoEventos(String urlConnection, String usuario, String password) {
+
+		Connection conn = null;
+		Statement statm = null;
+		ResultSet rs = null;
+
+		try {
+			conn = DriverManager.getConnection(urlConnection, usuario, password);
+			statm = conn.createStatement();
+			rs = statm.executeQuery(
+					"select e.id_evento, e.nombre_evento, u.capacidad - count(ae.id_evento) as sitios_disponibles "
+							+ "from eventos e " + "JOIN asistentes_eventos ae ON ae.id_evento = e.id_evento "
+							+ "JOIN ubicaciones u ON e.id_ubicacion = u.id_ubicacion "
+							+ "GROUP by e.id_evento, e.nombre_evento;");
+
+			while (rs.next()) {
+				System.out.print(rs.getInt(1) + ". ");
+				System.out.print(rs.getString(2) + " - ");
+				System.out.println("Espacios disponibles: " + rs.getInt(3));
+			}
+		} catch (SQLException sqle) {
+			mostrarErroresSQL(sqle);
+		} catch (Exception e) {
+			e.printStackTrace(System.err);
+		} finally {
+			try {
+				if (rs != null) {
+					rs.close();
+				}
+				if (statm != null) {
+					statm.close();
+				}
+				if (conn != null) {
+					conn.close();
+				}
+				
+			} catch (Exception e) {
+				e.printStackTrace(System.err);
+			}
+
+		}
 
 	}
 
