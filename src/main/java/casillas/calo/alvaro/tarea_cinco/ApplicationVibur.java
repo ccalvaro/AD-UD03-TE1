@@ -11,7 +11,7 @@ public class ApplicationVibur {
 
 		ViburDBCPDataSource dataSource = new ViburDBCPDataSource();
 
-		dataSource.setJdbcUrl("jdbc:hsqldb:file:dbeventos");
+		dataSource.setJdbcUrl("jdbc:hsqldb:file:pruebadbeventos");
 		dataSource.setUsername("dbeventos");
 		dataSource.setPassword("dbeventos");
 		dataSource.setDriverClassName("org.hsqldb.jdbcDriver");
